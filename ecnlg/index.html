@@ -23,7 +23,8 @@
   <div class="toolbar">
     <label class="search"><span class="sr">Search teams</span>
       <input type="search" id="search" placeholder="Search teams" autocomplete="off"></label>
-    <p class="legend"><span class="badge-p" aria-hidden="true">P</span> <b>Provisional:</b> few games or limited connection to the rest of the field, so the rating is less certain. Provisional teams are kept outside the top 10.<br><b>Likely rank:</b> where the team would land in 80% of simulations. Click a team to see its results.</p>
+    <p class="legend"><span class="badge-p" aria-hidden="true">P</span> <b>Provisional:</b> few games or limited connection to the rest of the field, so the rating is less certain. Provisional teams are kept outside the top 10.<span id="legend-likely"><br><b>Likely rank:</b> where the team would land in 80% of simulations.</span> Click a team to see its results.</p>
+    <p class="hint">Tap a team for its results</p>
   </div>
   <div id="content" aria-live="polite"></div>
 </main>
@@ -36,6 +37,12 @@
 </dialog>
 <footer class="site-footer">
   <div class="wrap">
+    <div class="howto"><h2>How to read this</h2><ul>
+      <li><b>Power</b> is the team's rating; higher is stronger.</li>
+      <li><b>Tier</b> groups teams with similar ratings; Tier 1 is the strongest.</li>
+      <li><span class="badge-p" aria-hidden="true">P</span> <b>Provisional:</b> few games or limited connection to the rest of the field, so the rating is less certain. Provisional teams are kept outside the top 10.</li>
+      <li><b>Likely rank</b> is the range where the team would land in 80% of simulations.</li>
+      <li><b>Arrows</b> show places moved since the last refresh.</li></ul></div>
     <p>Independent power rankings computed from public ECNL schedules and results. Not affiliated with or endorsed by the ECNL.</p>
     <p id="footer-date"></p>
   </div>

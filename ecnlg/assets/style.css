@@ -76,3 +76,59 @@ td.opp{white-space:normal}
 table.rec{min-width:0}
 @media (max-width:600px){table.rec th,table.rec td{padding:7px 5px;font-size:.88rem}}
 @media (max-width:600px){table.rec td.team{min-width:0}table.rec th{font-size:.72rem;letter-spacing:0}}
+
+/* ---- mobile list layout (<=640px); desktop table untouched ---- */
+.mlist,.hint,.howto{display:none}
+.mrow{display:grid;grid-template-columns:46px 36px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.mrow:focus-visible{outline:3px solid var(--slate);outline-offset:-3px}
+.mrank{text-align:right;font-size:30px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+.mrank .mv{display:block;margin:2px 0 0;font-size:11px;letter-spacing:0}
+.mav{width:36px;height:36px;border-radius:50%;background:var(--slate-l);color:var(--slate);font-weight:700;font-size:12px;line-height:36px;text-align:center}
+.mname{min-width:0}
+.mteam{font-weight:650;font-size:16px;overflow-wrap:anywhere}
+.mmeta{font-size:12.5px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.chip{background:var(--slate-l);color:var(--slate);border-radius:5px;padding:1px 6px;font-weight:600}
+.mpow{text-align:right}
+.mpow .pv{font-weight:750;font-size:18px;font-variant-numeric:tabular-nums}
+.pbar{width:84px;height:4px;background:var(--slate-l);border-radius:2px;margin-top:4px;margin-left:auto;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--slate)}
+.mrow.top1{border-left:4px solid var(--orange);padding-left:8px;background:linear-gradient(90deg,#FFF4EC,#fff 40%)}
+.mrow.top1 .mrank{color:var(--orange)}
+.howto h2{font-size:1rem;margin:0 0 6px;color:var(--ink)}
+.howto ul{margin:0 0 12px;padding-left:18px}
+.howto li{margin:3px 0}
+@media (max-width:640px){
+  .site-header .brand{gap:10px}
+  .site-header h1{font-size:clamp(20px,5.5vw,26px)}
+  .site-header .sub{font-size:13px}
+  .logo{width:40px}
+  .tabs button{flex:1 0 auto;text-align:center;padding:10px 6px}
+  .table-wrap{display:none}
+  .mlist{display:block}
+  .legend{display:none}
+  .hint{display:block;margin:0;font-size:.85rem;color:var(--mut);flex:1 1 100%}
+  .howto{display:block}
+  .toolbar{gap:6px}
+  .pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px;position:relative}
+  .pills::-webkit-scrollbar{display:none}
+  .pills button{flex:none;white-space:nowrap}
+  .note{font-size:14px}
+}
+@media (max-width:420px){
+  .mrow{grid-template-columns:34px 32px 1fr auto;gap:8px}
+  .mrank{font-size:24px}
+  .mav{width:32px;height:32px;line-height:32px;font-size:11px}
+  .pbar{display:none}
+}
+
+/* collapsible National note (mobile only) */
+.note-short{display:none}
+@media (max-width:640px){
+  .note-short{display:block;all:unset;display:block;width:100%;cursor:pointer;font-size:14px;line-height:1.4}
+  .note-short:focus-visible{outline:3px solid var(--slate);outline-offset:3px}
+  .note-short .more{font-weight:700;color:var(--slate);white-space:nowrap}
+  .note-full{display:none}
+  .note.open .note-full{display:block;margin-top:8px;font-size:14px}
+}
+.mav[data-len="3"]{font-size:11px}
+.mav[data-len="4"]{font-size:9.5px;letter-spacing:-.02em}
