@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECNL Girls Power Rankings</title>
+<meta name="description" content="Independent power rankings for ECNL Girls teams by age group, computed from public schedules and results.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -6 48 42" class="logo" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2.0 26V8.1L4.0 5.5L6.0 8.1V26zM8.4 26V8.1L10.4 5.5L12.4 8.1V26zM14.8 26V8.1L16.8 5.5L18.8 8.1V26zM29.2 26V8.1L31.2 5.5L33.2 8.1V26zM35.6 26V8.1L37.6 5.5L39.6 8.1V26z"/><path fill="currentColor" d="M1 11H19.8l1.2 1-1.2 1H1zM28.6 11H40.4V13H28.6l-1.4-.9zM1 19.5H19.8l1.2 1-1.2 1H1zM28.6 19.5H40.4V21.5H28.6l-1.4-.9z"/><path transform="rotate(16 24.3 26)" d="M22.3 26V9.1L24.3 6.5L26.3 9.1V26z" fill="#F26A1B"/></svg>
+<div><h1>ECNL Girls Power Rankings</h1>
+    <p class="sub">2026-27 season &middot; <span id="data-date"></span></p></div></div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Age group"></nav>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <div id="view-pills" class="pills" role="group" aria-label="U15 views" hidden></div>
+  <div id="age-note" class="note" hidden></div>
+  <div class="toolbar">
+    <label class="search"><span class="sr">Search teams</span>
+      <input type="search" id="search" placeholder="Search teams" autocomplete="off"></label>
+    <p class="legend"><span class="badge-p" aria-hidden="true">P</span> <b>Provisional:</b> few games or limited connection to the rest of the field, so the rating is less certain. Provisional teams are kept outside the top 10.<br><b>Likely rank:</b> where the team would land in 80% of simulations. Click a team to see its results.</p>
+  </div>
+  <div id="content" aria-live="polite"></div>
+</main>
+<dialog id="panel" aria-labelledby="panel-title">
+  <div class="panel-head">
+    <div><h2 id="panel-title"></h2><p id="panel-sub" class="muted"></p></div>
+    <button type="button" id="panel-close" aria-label="Close">&times;</button>
+  </div>
+  <div id="panel-body" class="panel-body"></div>
+</dialog>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Independent power rankings computed from public ECNL schedules and results. Not affiliated with or endorsed by the ECNL.</p>
+    <p id="footer-date"></p>
+  </div>
+</footer>
+<script src="data/meta.js"></script>
+<script src="data/u13.js"></script>
+<script src="data/u14.js"></script>
+<script src="data/u15.js"></script>
+<script src="data/u16.js"></script>
+<script src="data/u17.js"></script>
+<script src="data/u19.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
