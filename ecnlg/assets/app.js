@@ -4,7 +4,8 @@
   // ---- Configuration -------------------------------------------------------
   var AGES = [
     { key: 'u13', label: 'U13' }, { key: 'u14', label: 'U14' }, { key: 'u15', label: 'U15' },
-    { key: 'u16', label: 'U16' }, { key: 'u17', label: 'U17' }, { key: 'u19', label: 'U18/19' }
+    { key: 'u16', label: 'U16' }, { key: 'u17', label: 'U17' }, { key: 'u19', label: 'U18/19' },
+    { key: 'clubs', label: 'Clubs' }
   ];
   var DEFAULT_AGE = 'u19';
   // All editable display text (National Ranking name and notes) lives in data/meta.js (window.ECNL_META).
@@ -99,7 +100,7 @@
     });
     var tbody = el('tbody');
     rows.forEach(function (t) {
-      var tr = el('tr', o.ranked && o.rankOf(t) === 1 ? { 'class': 'top1' } : {});
+      var tr = el('tr', o.ranked && o.rankOf(t) === 1 ? { 'class': 'top1', 'data-tid': t.id } : { 'data-tid': t.id });
       cols.forEach(function (c) {
         var td = el('td', { 'class': c.cls });
         switch (c.key) {
@@ -151,7 +152,7 @@
     else rows = sortTeams(o.teams, { col: 'games', dir: 'desc' }, REC_COLS, false);
     rows.forEach(function (t) {
       var r = o.ranked ? o.rankOf(t) : null;
-      var row = el('div', { 'class': 'mrow' + (o.ranked && r === 1 ? ' top1' : ''), role: 'button', tabindex: '0', 'aria-haspopup': 'dialog' });
+      var row = el('div', { 'class': 'mrow' + (o.ranked && r === 1 ? ' top1' : ''), role: 'button', tabindex: '0', 'aria-haspopup': 'dialog', 'data-tid': t.id });
       var rk = el('div', { 'class': 'mrank' }, [el('div', { text: r == null ? '\u2013' : String(r) })]);
       if (o.ranked) { var mvE = moveEl(data, o.viewKey, t); if (mvE) { mvE.className += ' mmv'; mvE.style.marginLeft = '0'; rk.appendChild(mvE); } }
       row.appendChild(rk);
@@ -217,6 +218,9 @@
   }
 
   function render() {
+    $('search').placeholder = state.age === 'clubs' ? 'Search clubs' : 'Search teams';
+    if (state.age === 'clubs') { renderClubs(); applyHighlight(); return; }
+    restoreLegend();
     var data = window.ECNL_DATA[state.age];
     var content = $('content'); content.innerHTML = '';
     renderPills(data);
@@ -282,6 +286,172 @@
       }
     }
     if (!shown) content.appendChild(el('p', { 'class': 'empty', text: 'No teams match your search.' }));
+    applyHighlight();
+  }
+
+  // ---- Clubs tab -----------------------------------------------------------
+  var legendHTML = null;
+  function restoreLegend() { if (legendHTML !== null) document.querySelector('.legend').innerHTML = legendHTML; }
+  var ageLabel = {}; AGES.forEach(function (a) { ageLabel[a.key] = a.label; });
+  function clubMoveEl(C, c) {
+    if (!c.mv) return null;
+    var fake = { movement: { c: {} }, prev_date: C.prev_date };
+    fake.movement.c[c.cid] = c.mv;
+    return moveEl(fake, 'c', { id: c.cid });
+  }
+  function clubInitials(n) { return initials(n); }
+  function renderClubs() {
+    var C = window.ECNL_CLUBS || { ages: [], clubs: [], unranked: [] };
+    var content = $('content'); content.innerHTML = '';
+    $('view-pills').hidden = true;
+    if (legendHTML === null) legendHTML = document.querySelector('.legend').innerHTML;
+    document.querySelector('.legend').innerHTML = '<span class="badge-p" aria-hidden="true">P</span> <b>P:</b> a club with a provisional team or a missing age group; kept outside the top 10. Click a club to see its teams.';
+    setNote(META.clubsNote, META.clubsNoteShort);
+    var rows = C.clubs.filter(function (c) { return !state.query || c.name.toLowerCase().indexOf(state.query) !== -1; });
+    var un = C.unranked.filter(function (c) { return !state.query || c.name.toLowerCase().indexOf(state.query) !== -1; });
+    var gkey = 'clubs|main';
+    var s = state.sort[gkey] || (state.sort[gkey] = { col: 'rank', dir: 'asc' });
+    var cols = [
+      { key: 'rank', label: 'Rank', cls: 'num', val: function (c) { return c.rank; } },
+      { key: 'name', label: 'Club', cls: '', val: function (c) { return c.name.toLowerCase(); } },
+      { key: 'score', label: 'Score', cls: 'num', val: function (c) { return c.score; } }
+    ].concat(C.ages.map(function (a) { return { key: a.key, label: a.label, cls: 'num', val: function (c) { return c.ages[a.key] ? c.ages[a.key].rank : null; } }; }));
+    var col = cols.filter(function (c) { return c.key === s.col; })[0] || cols[0];
+    var dir = s.dir === 'desc' ? -1 : 1;
+    var sorted = rows.slice().sort(function (a, b) {
+      var x = col.val(a), y = col.val(b);
+      if (x < y) return -dir; if (x > y) return dir; return a.rank - b.rank;
+    });
+    var sc = C.clubs.map(function (c) { return c.score; }), minS = Math.min.apply(null, sc), maxS = Math.max.apply(null, sc);
+    // desktop table
+    var thead = el('tr');
+    cols.forEach(function (c) {
+      var th = el('th', { scope: 'col', 'class': c.cls });
+      if (s.col === c.key) th.setAttribute('aria-sort', s.dir === 'asc' ? 'ascending' : 'descending');
+      var b = el('button', { type: 'button', text: c.label, title: 'Sort by ' + c.label });
+      b.addEventListener('click', function () {
+        var cur = state.sort[gkey];
+        if (cur.col === c.key) cur.dir = cur.dir === 'asc' ? 'desc' : 'asc';
+        else { cur.col = c.key; cur.dir = c.key === 'score' ? 'desc' : 'asc'; }
+        render();
+        var nb = document.querySelector('[data-g="clubs"] th button[title="Sort by ' + c.label + '"]'); if (nb) nb.focus();
+      });
+      th.appendChild(b); thead.appendChild(th);
+    });
+    var tbody = el('tbody');
+    sorted.forEach(function (c) {
+      var tr = el('tr', c.rank === 1 ? { 'class': 'top1' } : {});
+      var rk = el('td', { 'class': 'num rank' }); rk.appendChild(document.createTextNode(String(c.rank)));
+      var mv = clubMoveEl(C, c); if (mv) rk.appendChild(mv); tr.appendChild(rk);
+      var nm = el('td', { 'class': 'team' });
+      var btn = el('button', { type: 'button', text: c.name, 'aria-haspopup': 'dialog' });
+      btn.addEventListener('click', function (e) { e.stopPropagation(); openClubPanel(c, btn); });
+      nm.appendChild(btn);
+      if (c.prov) { nm.appendChild(document.createTextNode(' ')); nm.appendChild(el('span', { 'class': 'badge-p', text: 'P', title: 'Provisional: a team of this club is provisional or the club is missing a counted age group.', 'aria-label': 'Provisional' })); }
+      tr.appendChild(nm);
+      tr.appendChild(el('td', { 'class': 'num', text: c.score.toFixed(2) }));
+      C.ages.forEach(function (a) {
+        var e = c.ages[a.key];
+        if (!e) { tr.appendChild(el('td', { 'class': 'num muted', text: '\u2013', title: a.label + ': ' + c.missing[a.key] })); return; }
+        var td = el('td', { 'class': 'num', text: '#' + e.rank });
+        if (e.prov) { td.appendChild(document.createTextNode(' ')); td.appendChild(el('span', { 'class': 'badge-p', text: 'P', title: 'Provisional', 'aria-label': 'Provisional' })); }
+        tr.appendChild(td);
+      });
+      tr.addEventListener('click', function () { openClubPanel(c, nm.querySelector('button')); });
+      tbody.appendChild(tr);
+    });
+    // mobile rows
+    var list = el('div', { 'class': 'mlist' });
+    rows.slice().sort(function (a, b) { return a.rank - b.rank; }).forEach(function (c) {
+      var row = el('div', { 'class': 'mrow' + (c.rank === 1 ? ' top1' : ''), role: 'button', tabindex: '0', 'aria-haspopup': 'dialog' });
+      var rk = el('div', { 'class': 'mrank' }, [el('div', { text: String(c.rank) })]);
+      var mv = clubMoveEl(C, c); if (mv) { mv.className += ' mmv'; mv.style.marginLeft = '0'; rk.appendChild(mv); }
+      row.appendChild(rk);
+      var ini = clubInitials(c.name);
+      row.appendChild(el('div', { 'class': 'mav', 'data-len': String(Math.min(ini.length, 4)), text: ini, 'aria-hidden': 'true' }));
+      var meta = el('div', { 'class': 'mmeta' });
+      meta.appendChild(el('span', { text: C.ages.map(function (a) { return a.label + ' ' + (c.ages[a.key] ? '#' + c.ages[a.key].rank : '\u2013'); }).join(' \u00b7 ') }));
+      if (c.n_ages < C.ages.length) meta.appendChild(el('span', { text: c.n_ages + ' of ' + C.ages.length + ' ages' }));
+      if (c.prov) meta.appendChild(el('span', { 'class': 'badge-p', text: 'P', title: 'Provisional', 'aria-label': 'Provisional' }));
+      row.appendChild(el('div', { 'class': 'mname' }, [el('div', { 'class': 'mteam', text: c.name }), meta]));
+      var pct = maxS > minS ? Math.max(0, Math.min(100, (c.score - minS) / (maxS - minS) * 100)) : 0;
+      var fill = el('i'); fill.style.width = pct + '%';
+      row.appendChild(el('div', { 'class': 'mpow' }, [el('div', { 'class': 'pv', text: c.score.toFixed(2) }), el('div', { 'class': 'pbar' }, [fill])]));
+      row.addEventListener('click', function () { openClubPanel(c, row); });
+      row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openClubPanel(c, row); } });
+      list.appendChild(row);
+    });
+    var kids = [];
+    if (rows.length) kids.push(el('div', { 'class': 'tw' }, [el('div', { 'class': 'table-wrap' }, [el('table', {}, [el('thead', {}, [thead]), tbody])]), list]));
+    content.appendChild(el('section', { 'data-g': 'clubs' }, kids));
+    if (un.length) {
+      var h = el('h2', { 'class': 'group', text: 'Not yet ranked: waiting on games' });
+      var p = el('p', { 'class': 'group-meta', text: 'These clubs need a ranked team in at least ' + C.minAges + ' of the ' + C.ages.length + ' counted age groups.' });
+      var rl = el('div', { 'class': 'rlist' });
+      un.forEach(function (c) {
+        rl.appendChild(el('div', { 'class': 'rrow' }, [el('div', { 'class': 'rname', text: c.name }),
+          el('div', { 'class': 'muted', text: C.ages.map(function (a) { return c.ages[a.key] ? a.label + ' #' + c.ages[a.key].rank : a.label + ' \u2013 ' + c.missing[a.key]; }).join(' \u00b7 ') })]));
+      });
+      content.appendChild(el('section', { 'data-g': 'clubs|un' }, [h, p, rl]));
+    }
+    if (!rows.length && !un.length) content.appendChild(el('p', { 'class': 'empty', text: 'No clubs match your search.' }));
+  }
+  function openClubPanel(c, trigger) {
+    var C = window.ECNL_CLUBS;
+    lastFocus = trigger;
+    $('panel-title').textContent = c.name;
+    $('panel-sub').textContent = 'Club rank #' + c.rank + ' \u00b7 Score ' + c.score.toFixed(2) + (c.n_ages < C.ages.length ? ' \u00b7 ' + c.n_ages + ' of ' + C.ages.length + ' ages' : '') + (c.prov ? ' \u00b7 Provisional' : '');
+    var body = $('panel-body'); body.innerHTML = '';
+    if (c.moved) body.appendChild(el('p', { 'class': 'panel-note', text: 'Provisional: held outside the top 10 until its teams have more games (score rank ' + c.model_rank + ').' }));
+    function link(a, team, label) {
+      var A = el('a', { href: '#' + a, text: label, 'class': 'tlink' });
+      A.addEventListener('click', function (e) { e.preventDefault(); state.highlight = team; closePanel(); location.hash = a; });
+      return A;
+    }
+    var head = el('tr'); ['Age', 'Team', 'Rank', 'W-D-L', 'Power'].forEach(function (h) { head.appendChild(el('th', { scope: 'col', text: h })); });
+    var tb = el('tbody');
+    C.ages.forEach(function (a) {
+      var e = c.ages[a.key], tr = el('tr');
+      if (!e) {
+        tr.appendChild(el('td', { text: a.label }));
+        tr.appendChild(el('td', { 'class': 'opp muted', colspan: '4', text: 'Missing: ' + c.missing[a.key] }));
+        tb.appendChild(tr); return;
+      }
+      tr.appendChild(el('td', {}, [link(a.key, e.id, a.label)]));
+      var td = el('td', { 'class': 'opp' }, [el('div', { text: e.team })]);
+      if (e.prov) td.appendChild(el('span', { 'class': 'venue', text: 'Provisional' }));
+      tr.appendChild(td);
+      tr.appendChild(el('td', { text: '#' + e.rank }));
+      tr.appendChild(el('td', { text: e.wdl }));
+      tr.appendChild(el('td', { text: e.power.toFixed(2) }));
+      tb.appendChild(tr);
+    });
+    body.appendChild(el('table', {}, [el('thead', {}, [head]), tb]));
+    if (c.other && c.other.length) {
+      body.appendChild(el('h3', { 'class': 'panel-h3', text: 'Other age groups (not counted)' }));
+      var h2 = el('tr'); ['Age', 'Team', 'Standing', 'W-D-L'].forEach(function (h) { h2.appendChild(el('th', { scope: 'col', text: h })); });
+      var t2 = el('tbody');
+      c.other.forEach(function (o) {
+        var tr = el('tr');
+        tr.appendChild(el('td', {}, [link(o.age, o.id, o.agelabel)]));
+        tr.appendChild(el('td', { 'class': 'opp', text: o.team }));
+        tr.appendChild(el('td', { text: o.label }));
+        tr.appendChild(el('td', { text: o.wdl }));
+        t2.appendChild(tr);
+      });
+      body.appendChild(el('table', {}, [el('thead', {}, [h2]), t2]));
+    }
+    document.body.classList.add('modal-open');
+    var dlg = $('panel'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    dlg.scrollTop = 0;
+  }
+  function applyHighlight() {
+    var id = state.highlight; if (!id) return; state.highlight = null;
+    var cands = document.querySelectorAll('[data-tid="' + id + '"]'), t = null;
+    for (var i = 0; i < cands.length; i++) if (cands[i].offsetParent !== null) { t = cands[i]; break; }
+    if (!t) return;
+    t.scrollIntoView({ block: 'center' }); t.classList.add('hl');
+    setTimeout(function () { t.classList.remove('hl'); }, 2500);
   }
 
   // ---- Team panel ----------------------------------------------------------
@@ -362,7 +532,7 @@
   function selectAge() {
     var h = parseHash();
     state.age = h.age;
-    var data = window.ECNL_DATA[state.age];
+    var data = window.ECNL_DATA[state.age] || {};
     state.view = null;
     if (data.views) {
       state.view = data.views.filter(function (v) { return v.key === h.view; })[0] ||

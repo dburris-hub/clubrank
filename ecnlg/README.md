@@ -24,3 +24,13 @@ Movement arrows (up/down/no change/NEW next to the rank) appear automatically on
 ## Other display text
 - Team-name suffix cleanup (e.g. "ECNL G2011/12"): `clean()`/`SUFFIX` in `tools/build_data.py`.
 - Rows with `ranked = no` in rankings.csv appear under "Records only" (non-U15 ages). Provisional teams are ranked with a "P" badge but held outside the top 10 of their group (display rule only).
+
+## Updating the live site (avoid stale styling)
+- Each run of `tools/build_data.py` stamps the CSS/JS links in `index.html` with a new version (`?v=...`), so visitors' browsers load the new files instead of cached old ones. Always commit `index.html` along with the data.
+- When updating the repo, replace the whole site folder (delete the old `assets/` and `data/` first) so no files from an earlier version are left behind.
+- After pushing, GitHub Pages can take a few minutes to publish. If a page still looks old, hard-refresh (Ctrl+Shift+R, or Cmd+Shift+R on a Mac).
+
+## Club ranking ("Clubs" tab)
+Method: for each counted age (`clubAges` in `data/meta.js`, now U16, U17, U18/19) every ranked team in the age's single ranked group gets z = (power - mean) / sd (population sd). A club's counted team in each age is its best-ranked team (display rank). The club score is the mean z across the counted ages; clubs need a ranked team in at least `clubMinAges` (default 2) of the counted ages, scored on the ages they have; clubs below that are listed as "Not yet ranked: waiting on games". A club is provisional (P) if any counted team is provisional or it is missing a counted age, and the same outside-the-top-10 display rule as for teams is applied (display rank is used for sorting and movement; model rank is kept). Club ids come from `<src>/<age>/club_map.csv` (team_id, club_id); ranked teams without a club id are left out and reported by the build. Needs a club_map.csv in each counted age's source folder. Movement arrows for clubs use the "clubs" view in `data/history/*.json` (shown once a previous snapshot contains it).
+
+**After the U15 groups merge:** add `"u15"` to `clubAges` in `data/meta.js`, update `clubsNote`/`clubsNoteShort` text (it names U16, U17 and U18/19), and rebuild. The build refuses (prints a warning and leaves the age out) any counted age that still has more than one ranked group.

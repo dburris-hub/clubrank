@@ -1,4 +1,5 @@
 :root{--ink:#0B0F14;--slate:#3F5A78;--slate-l:#E8EDF3;--line:#DCE3EB;--orange:#FF6A13;--mut:#5C6B7B;--hdr-sub:#A9B8C8;--win:#17743a;--loss:#b3261e}
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
@@ -136,3 +137,14 @@ table.rec{min-width:0}
 }
 .mav[data-len="3"]{font-size:11px}
 .mav[data-len="4"]{font-size:9.5px;letter-spacing:-.02em}
+
+/* clubs tab */
+.panel-h3{margin:0;padding:12px 18px 6px;font-size:.95rem;color:var(--slate);border-top:1px solid var(--line)}
+.panel-body a.tlink{color:var(--slate);font-weight:700}
+tr.hl,.mrow.hl{animation:hl 2.5s ease-out}
+@keyframes hl{0%,60%{background:#FFE3CF}100%{background:transparent}}
+.rlist{border:1px solid var(--line);border-radius:8px}
+.rrow{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.rname{font-weight:650}
+@media (max-width:640px){.tabs button{padding:10px 4px;font-size:.88rem}.rrow{flex-direction:column;gap:2px}}
