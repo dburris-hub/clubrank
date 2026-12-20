@@ -207,13 +207,13 @@
     var box = $('view-pills'); box.innerHTML = '';
     if (!data.views) { box.hidden = true; return; }
     box.hidden = false;
-    data.views.forEach(function (v) {
+    var vs = data.views.slice();
+    if (META.u15NationalPosition === 'last') vs.push(vs.shift());   // 'national' is first in the data
+    vs.forEach(function (v) {
       var b = el('button', { type: 'button', text: v.label, 'aria-pressed': v.key === state.view.key ? 'true' : 'false' });
-      b.addEventListener('click', function () { location.hash = state.age + (v.key === 'national' ? '' : '/' + v.key); });
+      b.addEventListener('click', function () { location.hash = state.age + '/' + v.key; });
       box.appendChild(b);
     });
-    var sel = box.querySelector('[aria-pressed=true]');
-    if (sel) box.scrollLeft = Math.max(0, sel.offsetLeft - (box.clientWidth - sel.offsetWidth) / 2);
   }
 
   function render() {
@@ -331,7 +331,9 @@
       body.appendChild(el('table', {}, [el('thead', {}, [head]), tb]));
     }
     var dlg = $('panel');
+    document.body.classList.add('modal-open');
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    dlg.scrollTop = 0;
     body.scrollTop = 0;
   }
   function closePanel() { var d = $('panel'); if (d.close) d.close(); else d.removeAttribute('open'); }
@@ -362,7 +364,10 @@
     state.age = h.age;
     var data = window.ECNL_DATA[state.age];
     state.view = null;
-    if (data.views) state.view = data.views.filter(function (v) { return v.key === h.view; })[0] || data.views[0];
+    if (data.views) {
+      state.view = data.views.filter(function (v) { return v.key === h.view; })[0] ||
+        data.views.filter(function (v) { return v.key === (META.u15DefaultView || 'national'); })[0] || data.views[0];
+    }
     AGES.forEach(function (a) {
       var b = $('tab-' + a.key); b.setAttribute('aria-selected', a.key === state.age ? 'true' : 'false'); b.tabIndex = a.key === state.age ? 0 : -1;
     });
@@ -376,7 +381,9 @@
   $('search').addEventListener('input', function (e) { state.query = e.target.value.trim().toLowerCase(); render(); });
   $('panel-close').addEventListener('click', closePanel);
   $('panel').addEventListener('click', function (e) { if (e.target === $('panel')) closePanel(); });
-  $('panel').addEventListener('close', function () { if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); });
+  $('panel').addEventListener('close', function () { document.body.classList.remove('modal-open'); if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); });
+  function setBand() { document.documentElement.style.setProperty('--band-h', $('band').offsetHeight + 'px'); }
+  setBand(); window.addEventListener('resize', setBand);
   window.addEventListener('hashchange', selectAge);
   selectAge();
 })();

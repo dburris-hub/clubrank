@@ -16,6 +16,7 @@ Movement arrows (up/down/no change/NEW next to the rank) appear automatically on
 
 ## U15 views and editable text
 - U15 shows pills: "National Ranking" (the largest ranked group; today the 56-team San Diego-linked group) plus one list per conference (`conference` column). URLs: `#u15`, `#u15/midwest`, `#u15/northwest`, etc.
+- Pill order and default view are set in `data/meta.js`: `u15NationalPosition` (`"last"` or `"first"`) and `u15DefaultView` (a view slug such as `"mid-atlantic"`, or `"national"`). `#u15` with no view opens the default; `#u15/national` always works. **When the U15 groups merge after spring National Events, set `u15NationalPosition` to `"first"` and `u15DefaultView` to `"national"`.**
 - All display text is in `data/meta.js`: `nationalLabel`, `nationalNote`, `confNote`, `confNotInNational`, `recordsNote`. Edit them there; `build_data.py` keeps your edits and only refreshes `snapshot` and `label`.
 - When spring games merge the U15 groups into one ranked group, the National Ranking view automatically shows the whole group; set `nationalNote` to `""` to remove the note.
 - Conference lists order by power; their "Conf. rank" is within the conference. Records-only conferences show W-D-L, games and goals for/against with no rank.
